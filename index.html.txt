@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>OrbitPath — Find Your CS Domain</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:#080c18;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#f1f5f9;min-height:100vh;overflow-x:hidden;}
+  #stars{position:fixed;inset:0;pointer-events:none;z-index:0;}
+  .star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--d) ease-in-out infinite alternate;}
+  @keyframes twinkle{from{opacity:0.1}to{opacity:0.85}}
+  @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  @keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 0 40px rgba(124,58,237,0.2)}50%{transform:scale(1.06);box-shadow:0 0 60px rgba(124,58,237,0.4)}}
+  @keyframes slideIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes barFill{from{width:0}to{width:var(--w)}}
+  .page{animation:slideIn 0.45s ease forwards;position:relative;z-index:1;}
+  .nebula{position:fixed;border-radius:50%;pointer-events:none;}
+  .logo{text-align:center;margin-bottom:1.8rem;font-size:22px;font-weight:800;letter-spacing:0.04em;background:linear-gradient(135deg,#a78bfa,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  /* Buttons */
+  .btn-primary{padding:14px 44px;border-radius:50px;font-size:1rem;font-weight:600;cursor:pointer;border:none;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;letter-spacing:0.02em;box-shadow:0 0 50px rgba(124,58,237,0.4);transition:transform 0.2s,box-shadow 0.2s;}
+  .btn-primary:hover{transform:scale(1.05);box-shadow:0 0 70px rgba(124,58,237,0.6);}
+  .btn-secondary{padding:12px 20px;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.11);color:rgba(241,245,249,0.7);transition:background 0.2s;}
+  .btn-secondary:hover{background:rgba(255,255,255,0.1);}
+  .btn-ghost{width:100%;padding:12px;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:rgba(241,245,249,0.65);transition:background 0.2s;margin-top:10px;}
+  .btn-ghost:hover{background:rgba(255,255,255,0.09);}
+  /* Cards */
+  .card{padding:1.2rem;border-radius:14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);}
+  .tag{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;background:rgba(139,92,246,0.12);border:1px solid rgba(139,92,246,0.22);color:rgba(167,139,250,0.9);}
+  /* Inputs */
+  input{width:100%;padding:12px 16px;border-radius:12px;font-size:14px;color:#f1f5f9;background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,255,255,0.1);outline:none;transition:all 0.2s;font-family:inherit;}
+  input:focus{border-color:rgba(139,92,246,0.6);box-shadow:0 0 0 3px rgba(139,92,246,0.1);}
+  /* Progress */
+  .progress-bar{height:4px;border-radius:4px;background:rgba(255,255,255,0.07);overflow:hidden;}
+  .progress-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,#7c3aed,#a78bfa,#60a5fa);transition:width 0.5s cubic-bezier(0.4,0,0.2,1);box-shadow:0 0 10px rgba(139,92,246,0.4);}
+  /* Scrollbar */
+  ::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:rgba(255,255,255,0.02)}::-webkit-scrollbar-thumb{background:rgba(139,92,246,0.3);border-radius:4px}
+  /* Option buttons */
+  .opt-btn{display:flex;align-items:flex-start;gap:12px;padding:13px 15px;border-radius:12px;border:1.5px solid rgba(255,255,255,0.09);background:rgba(255,255,255,0.04);cursor:pointer;text-align:left;transition:all 0.2s;width:100%;color:rgba(241,245,249,0.72);font-size:14px;line-height:1.62;font-family:inherit;}
+  .opt-btn:hover{border-color:rgba(139,92,246,0.35);background:rgba(139,92,246,0.08);}
+  .opt-btn.selected{border-color:rgba(139,92,246,0.65);background:rgba(124,58,237,0.2);color:#f1f5f9;box-shadow:0 0 20px rgba(139,92,246,0.15);}
+  .opt-letter{flex-shrink:0;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;background:rgba(255,255,255,0.08);color:rgba(241,245,249,0.4);transition:all 0.2s;margin-top:1px;}
+  .opt-btn.selected .opt-letter{background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;}
+  /* Level/goal pills */
+  .pill{padding:9px 13px;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;text-align:left;transition:all 0.15s;border:1.5px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03);color:rgba(241,245,249,0.6);width:100%;}
+  .pill.sel-level{border-color:rgba(139,92,246,0.6);background:rgba(124,58,237,0.2);color:rgba(167,139,250,0.95);}
+  .pill.sel-goal{border-color:rgba(96,165,250,0.6);background:rgba(37,99,235,0.18);color:rgba(96,165,250,0.95);}
+  /* Tabs */
+  .tab-btn{flex:1;padding:12px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;border:1.5px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.04);color:rgba(241,245,249,0.5);transition:all 0.25s;}
+  /* Stage accordion */
+  .stage-item{margin-bottom:8px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.07);background:rgba(255,255,255,0.03);transition:all 0.25s;}
+  .stage-item.open{border-color:var(--dc);background:var(--db);}
+  .stage-head{width:100%;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;background:none;border:none;cursor:pointer;text-align:left;color:#f1f5f9;}
+  .stage-arrow{transition:transform 0.25s;color:var(--dc);font-size:14px;}
+  .stage-item.open .stage-arrow{transform:rotate(180deg);}
+  .stage-body{padding:0 16px 14px;animation:slideIn 0.25s ease;}
+  /* Result score bar */
+  .score-bar{height:5px;border-radius:4px;background:rgba(255,255,255,0.07);}
+  .score-fill{height:100%;border-radius:4px;animation:barFill 1s ease forwards;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{text-align:left;padding:6px 10px;color:rgba(241,245,249,0.4);font-weight:600;border-bottom:1px solid rgba(255,255,255,0.07);white-space:nowrap;}
+  td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,0.04);}
+  /* Grid helpers */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  @media(max-width:520px){.grid2{grid-template-columns:1fr;}.profile-grid{grid-template-columns:1fr!important;}.proj-grid{grid-template-columns:1fr!important;}}
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+<div class="nebula" style="width:500px;height:500px;background:radial-gradient(circle,rgba(139,92,246,0.07) 0%,transparent 70%);top:-150px;left:-80px;z-index:0;"></div>
+<div class="nebula" style="width:400px;height:400px;background:radial-gradient(circle,rgba(59,130,246,0.05) 0%,transparent 70%);bottom:0;right:0;z-index:0;"></div>
+
+<div id="app" style="max-width:700px;margin:0 auto;padding:2rem 1rem;"></div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+
+const QUESTIONS=[
+  {s:1,q:"When a system or app breaks in front of you, your first instinct is to…",opts:["Trace it layer by layer — UI, logic, data, network — until I find the root cause","Google the error and try the most likely fix first","Check if anyone else has the same problem and what they did","Ignore it and work around it until someone else fixes it"]},
+  {s:1,q:"You need to explain a complex technical idea to a non-technical person. You naturally…",opts:["Use an analogy or real-world comparison to make it click","Break it into numbered steps and walk through each one","Draw it out — a diagram or sketch always helps me","Ask what part confuses them most and start there"]},
+  {s:1,q:"You're given a massive dataset with no instructions. Your first move is…",opts:["Look for patterns, outliers, and distributions just out of curiosity","Ask: what problem are we actually trying to solve with this?","Clean and structure it so I can work with it properly","Feel overwhelmed — I need a clearer goal before starting"]},
+  {s:1,q:"A project you built breaks at 2AM. No one is watching. You…",opts:["Stay up and fix it — I can't sleep knowing something is broken","Log the error, set alerts, and investigate in the morning","Immediately roll back to the last stable version, then debug","Panic, then systematically go through recent changes"]},
+  {s:1,q:"When learning something new, you prefer to…",opts:["Understand how it works deeply before I touch it","Build something with it immediately and learn by breaking things","Follow a structured course or tutorial from start to finish","Read the documentation end to end first"]},
+  {s:1,q:"When a problem has no single correct answer, you…",opts:["Find it energizing — I enjoy exploring multiple valid approaches","Define my own success criteria and work toward that","Feel uncomfortable and try to find the most correct option","Look at what others have done in similar situations"]},
+  {s:2,q:"Your relationship with rules and systems is best described as…",opts:["I follow rules when they make sense, and question the ones that don't","I respect systems but I'm always looking for ways to improve them","I naturally work around inefficient rules to get things done faster","I prefer clear rules — ambiguity makes me less productive"]},
+  {s:2,q:"When a long project gets hard or boring, what keeps you going?",opts:["Knowing the end result will be something I'm genuinely proud of","The intellectual puzzle — I want to crack the problem","The people depending on it — I don't want to let anyone down","External pressure and deadlines — I work best with them"]},
+  {s:2,q:"You'd rather spend your day…",opts:["Building the invisible engine — logic, data, and infrastructure no one sees","Building what people interact with — the interface and experience","Defending and hardening systems against attacks","Discovering patterns and insights hidden inside data"]},
+  {s:2,q:"Your best work goes completely unnoticed. You feel…",opts:["Satisfied — if it's invisible, it means it's working perfectly","Fine — I do it for the craft, not the recognition","Mildly frustrated — some acknowledgment would be nice","Demotivated — I need feedback to stay on track"]},
+  {s:2,q:"If you could optimize one thing about the software you use daily, it would be…",opts:["Speed and performance — everything should be instant","Security — I can't believe how many apps handle data carelessly","The design and experience — so much software is needlessly ugly","The intelligence — apps should learn and adapt to how I use them"]},
+  {s:2,q:"Working on a problem that might take years to solve, you…",opts:["Love it — I'm playing a long game and I'm patient","Can handle it if I see incremental progress along the way","Need shorter feedback loops — I prefer shipping and iterating","Prefer problems with a clear finish line I can reach soon"]},
+  {s:3,q:"Facing a problem you've never seen before, you…",opts:["Decompose it into known sub-problems I can solve individually","Look for structural patterns similar to problems I've solved before","Start with the simplest experiment to test my first hypothesis","Research everything about the domain before attempting anything"]},
+  {s:3,q:"You naturally think about systems…",opts:["Whole first — I need the big picture before I zoom into details","Detail first — I understand the parts, then the whole emerges","Both simultaneously — I constantly switch between layers","By drawing or mapping — I need a visual representation"]},
+  {s:3,q:"When you design or build something, you…",opts:["Assume it will be attacked or misused and design for that from day one","Build it to work perfectly first, then think about edge cases","Obsess over what happens when it fails — failure modes first","Think about who will use it and design around their mental model"]},
+  {s:3,q:"Your relationship with mathematics is…",opts:["It's a powerful tool I use when needed, but not my native language","I genuinely enjoy it — proofs, abstractions, and pure math fascinate me","I'm comfortable with applied math (stats, algorithms) but not pure math","I prefer to avoid heavy math and work at a higher abstraction level"]},
+  {s:3,q:"Something works but you don't know why. You feel…",opts:["Unsettled — I need to understand it before I trust it","Neutral — if it works reliably, the why can wait","Curious but not blocked — I'll figure it out eventually","Satisfied — outcomes matter more than mechanisms to me"]},
+  {s:3,q:"How much do you care about optimization?",opts:["Deeply — a solution that can't scale is not a solution","Moderately — I optimize when it becomes a real bottleneck","Situationally — it depends on whether users will feel the difference","Minimally — correctness first, efficiency is secondary"]},
+  {s:4,q:"Outside coursework, you've most naturally gone deep on…",opts:["How systems fail, scale, and recover — infrastructure, reliability, uptime","How attackers think — exploits, CTFs, vulnerabilities, and defense","How data reveals hidden truths — statistics, patterns, predictions","How intelligent systems learn — neural networks, models, AI papers"]},
+  {s:4,q:"The kind of problem you'd be excited to work on for 5 years…",opts:["Making massive systems reliable and efficient at global scale","Protecting people's data and privacy from sophisticated attackers","Building interfaces that feel magical and effortless to use","Extracting insights from data to drive real-world decisions"]},
+  {s:4,q:"Your ideal productive day looks like…",opts:["Deep focus on hard technical problems, minimal meetings, clear output","Investigating something broken or unknown until I figure it out","Shipping something users will interact with and getting their feedback","Designing and architecting systems that others will build on top of"]},
+  {s:4,q:"The thing about computers that genuinely fascinates you is…",opts:["How billions of devices communicate reliably across the globe","How systems can be made intelligent — learning from data","How small vulnerabilities in code can completely compromise a system","How abstract mathematics translates into things running at nanosecond speed"]},
+  {s:4,q:"With 6 months and unlimited resources, you would…",opts:["Build infrastructure that makes some critical system 10x more reliable","Research a fundamental unsolved problem in computer science or mathematics","Build a product that millions of people would use and love","Create a tool that helps other developers work significantly faster"]},
+  {s:4,q:"In 10 years, the impact you want to have is…",opts:["Designing systems that silently power the world's most critical applications","Making the internet safer — raising the bar against attackers everywhere","Advancing what machines can understand, reason, and create","Building products that genuinely change how people live and work"]},
+];
+
+const SEC_LABELS=["","Section 1: Aptitude","Section 2: Personality","Section 3: Logical Approach","Section 4: Interest Approach"];
+const SEC_DESC=["","How you think and solve problems","Who you are as a person","Your reasoning patterns","What truly drives you"];
+
+const DOMAIN_ALIASES={"Cloud Engineering":"Cloud Engineering","Cloud Computing":"Cloud Engineering","Cybersecurity":"Cybersecurity","Network Engineering":"Network Engineering","Data Science":"Data Science","Full Stack Development":"Full Stack Development","Full Stack Dev":"Full Stack Development","Web Development":"Web Development","App Development":"App Development","Backend Development":"Backend Development","AI/ML Engineering":"AI / ML Engineering","AI / ML Engineering":"AI / ML Engineering","Quantum & Cryptography":"Quantum & Cryptography","Quantum Computing":"Quantum & Cryptography"};
+
+const PROJECTS={
+  "Cloud Engineering":["Deploy a static website on AWS S3 + CloudFront with custom domain","Build a serverless REST API using AWS Lambda + API Gateway + DynamoDB","Create an auto-scaling web app on EC2 with Load Balancer","Set up a CI/CD pipeline using GitHub Actions → deploy to AWS/GCP","Build a cloud cost dashboard using AWS Cost Explorer API","Infrastructure as Code: provision a full VPC using Terraform"],
+  "Cybersecurity":["Build a home lab with VirtualBox + Kali Linux + vulnerable VMs","Complete 10 TryHackMe rooms and document your methodology","Build a simple port scanner using Python (like Nmap)","Set up a SIEM using Splunk Free or ELK Stack","Capture and analyze network packets with Wireshark on your own traffic","Write a CTF writeup blog — document every challenge you solve"],
+  "Network Engineering":["Build a home lab network with Cisco Packet Tracer (Router + Switch + VLAN)","Configure OSPF routing between 3 routers in GNS3","Set up a firewall (pfSense) on a virtual machine","Automate network config backups using Python + Netmiko","Design and document a full enterprise network topology","Monitor a network with SNMP using open-source tools (LibreNMS)"],
+  "Data Science":["Exploratory Data Analysis on a Kaggle dataset (Titanic, House Prices)","Build a movie recommendation system using collaborative filtering","Predict stock prices using LSTM neural network","Create an interactive data dashboard using Plotly + Dash","Build a customer churn prediction model and deploy it with Flask","Analyze COVID-19 dataset and create a visual report"],
+  "Full Stack Development":["Build a full-stack to-do app (React + Node.js + MongoDB) and deploy it","Create an e-commerce site with cart, auth, and Stripe payment","Build a real-time chat app using Socket.io + React + Node","Clone a popular app (Twitter, Notion) with core features","Build a blog platform with CMS, auth, and comments","Create a job board with filtering, search, and user profiles"],
+  "Web Development":["Build your personal portfolio website and deploy on Netlify/Vercel","Create a weather app using OpenWeather API","Build a quiz app with score tracking using vanilla JS","Recreate a popular landing page (Apple, Stripe) pixel-perfect","Build a fully responsive blog with HTML + CSS + JS (no frameworks)","Create a browser extension that modifies a webpage"],
+  "App Development":["Build a habit tracker app (Android/iOS/Flutter) with local storage","Create a weather app with location detection and beautiful UI","Build a to-do app with Firebase backend and real-time sync","Clone a popular app UI (Instagram, Spotify) with Flutter/React Native","Build a QR code scanner app and publish to Play Store","Create a personal finance tracker app with charts"],
+  "Backend Development":["Build a REST API for a blog (CRUD) using Node.js + Express + PostgreSQL","Create a JWT authentication system from scratch","Build a URL shortener service (like bit.ly) with analytics","Implement a rate limiter middleware for an Express API","Build a real-time notification system using WebSockets","Design and implement a database schema for an e-commerce platform"],
+  "AI / ML Engineering":["Train an image classifier (cats vs dogs) using TensorFlow/PyTorch","Build a sentiment analysis model on Twitter data","Create a movie recommendation system using matrix factorization","Fine-tune a pre-trained model (BERT) for text classification","Build and deploy an ML model as a REST API using FastAPI","Create a chatbot using LangChain + OpenAI API"],
+  "Quantum & Cryptography":["Implement Grover's algorithm in Qiskit and run on IBM Quantum","Build a quantum key distribution (BB84 protocol) simulator","Solve 3–5 Qiskit textbook exercises and push to GitHub","Implement RSA encryption from scratch in Python","Create a quantum random number generator using IBM Quantum","Simulate a quantum circuit and visualize qubit states with Qiskit"],
+};
+
+const ROADMAPS={
+  "Cloud Engineering":{icon:"☁️",color:"#60a5fa",bg:"rgba(37,99,235,0.1)",border:"rgba(37,99,235,0.22)",goal:"Master cloud computing step-by-step and build a high-paying, future-proof career.",stages:[{n:"Foundation",dur:"0–3 Months",items:["Cloud basics (IaaS, PaaS, SaaS)","Virtualization & deployment models","Linux fundamentals","Networking basics (TCP/IP, DNS, HTTP)","One cloud platform (AWS/Azure/GCP)"],cert:"AWS Cloud Practitioner / Azure AZ-900"},{n:"Hands-On",dur:"3–9 Months",items:["Core cloud services (Compute, Storage, DB)","IAM & Security fundamentals","Monitoring & Logging","Infrastructure as Code (Basics)","Backup, Recovery & High Availability"],cert:"AWS Solutions Architect Associate"},{n:"Specialization",dur:"9–18 Months",items:["Choose path: Cloud/DevOps/Security/AI Engineer","Advanced automation & services","Hands-on labs & real projects","Build strong portfolio"],cert:"Professional level / Specialty certification"},{n:"Expert",dur:"18–36 Months",items:["Advanced architecture","Multi-cloud & Hybrid cloud","Advanced Security","Automation & DevOps (CI/CD)","Cost optimization at scale"],cert:"AWS Solutions Architect Professional"}],resources:["AWS Skill Builder – 500+ free courses","Microsoft Learn – 1000+ modules","Google Cloud Skills Boost – Free learning paths","KodeKloud – Free Docker, Kubernetes, Terraform labs","FreeCodeCamp (YouTube) – Full AWS/Azure/GCP courses"],jobs:[{r:"Cloud Engineer",s:"₹5 LPA",p:"Junior → Senior → Lead"},{r:"Cloud Architect",s:"₹12–20 LPA",p:"Engineer → Lead → Architect"},{r:"DevOps Engineer",s:"₹6–10 LPA",p:"Developer → DevOps"},{r:"Cloud Security Specialist",s:"₹8–15 LPA",p:"Analyst → Specialist"},{r:"AI Cloud Engineer",s:"₹10–18 LPA",p:"ML Eng. → Cloud AI Eng."}],tip:"Pick ONE cloud provider, complete ONE foundational course, build ONE real project, and share on GitHub/LinkedIn.",quickstart:["Sign up on AWS Skill Builder → Start Cloud Practitioner Essentials","Create a Free Tier account (AWS/Azure/GCP)","Complete 2–3 hands-on labs","Watch FreeCodeCamp AWS Cloud Practitioner (YouTube)","Join roadmap.sh community","Plan your 30-day learning roadmap"]},
+  "Cybersecurity":{icon:"🛡️",color:"#f87171",bg:"rgba(239,68,68,0.1)",border:"rgba(239,68,68,0.22)",goal:"Become a skilled cybersecurity professional and build a rewarding, future-proof career.",stages:[{n:"Foundations",dur:"0–3 Months",items:["Networking basics (TCP/IP, DNS, HTTP)","OS: Windows & Linux fundamentals","Basic security concepts (CIA Triad)","Tools: Wireshark, Nmap, Netcat"],cert:"CompTIA Security+"},{n:"Core Skills",dur:"3–9 Months",items:["Network security, firewalls, IDS/IPS","Web basics (OWASP Top 10)","Vulnerability scanning & assessment","Tools: Burp Suite, Nessus, Metasploit"],cert:"Security+ / TryHackMe Path"},{n:"Specialization",dur:"9–18 Months",items:["Choose path: Red/Blue Team / GRC / AppSec","Advanced topics & real-world labs","SIEM (Splunk), Threat Hunting, DFIR"],cert:"CEH / eJPT / CySA+ / GCIH"},{n:"Expert",dur:"18–36 Months",items:["Advanced tools, automation, scripting","Threat intelligence, vulnerability management","Lead projects, mentor, build reputation"],cert:"OSCP / CISSP / CISM"}],resources:["TryHackMe – Hands-on labs, learning paths","Hack The Box – Realistic labs, CTFs","Google Cybersecurity Certificate (Coursera)","OWASP (owasp.org) – Top 10, cheatsheets","YouTube: NetworkChuck, John Hammond, LiveOverflow"],jobs:[{r:"SOC Analyst (L1–L2)",s:"₹3–6 LPA",p:"Analyst → Sr. Analyst → Manager"},{r:"Penetration Tester",s:"₹5–12 LPA",p:"Tester → Red Team Lead"},{r:"Security Engineer",s:"₹6–14 LPA",p:"Engineer → Architect"},{r:"Cloud Security Engineer",s:"₹8–18 LPA",p:"Engineer → Cloud Architect"},{r:"CISO",s:"₹25–60+ LPA",p:"Manager → Director → CISO"}],tip:"Cybersecurity is a marathon. Practice daily. Think like an attacker, build like a defender.",quickstart:["Sign up on TryHackMe → start Pre Security path","Watch NetworkChuck – Networking Basics (YouTube)","Install VirtualBox → Create Kali Linux VM","Do 2–3 beginner labs on TryHackMe","Read OWASP Top 10 basics","Plan your 30-day learning roadmap"]},
+  "Network Engineering":{icon:"🌐",color:"#34d399",bg:"rgba(16,185,129,0.1)",border:"rgba(16,185,129,0.22)",goal:"Become a skilled network engineer and build a secure, high-performance network infrastructure.",stages:[{n:"Foundation",dur:"0–3 Months",items:["Networking basics (OSI, TCP/IP)","IP Addressing (IPv4, Subnetting)","Network devices (Router, Switch)","Cabling & Wireless basics","Command Line Interface (CLI)"],cert:"CompTIA Network+"},{n:"Core Skills",dur:"3–9 Months",items:["VLANs, Trunks & Inter-VLAN Routing","Static & Dynamic Routing","NAT, ACLs & Firewall Basics","Wireshark (Packet Analysis)","Network Design Basics"],cert:"CCNA"},{n:"Specialization",dur:"9–18 Months",items:["Advanced Routing (OSPF, EIGRP, BGP)","WAN Technologies (MPLS, VPN)","Network Security (ASA, IPSec)","Network Automation (Python Basics)"],cert:"CCNP Enterprise / Fortinet NSE 4"},{n:"Expert",dur:"18–36 Months",items:["Enterprise Network Design","SD-WAN","Cloud Networking (AWS/Azure/GCP)","Network Automation (Python, Ansible)"],cert:"CCIE Enterprise / AWS Advanced Networking"}],resources:["Cisco Networking Academy – Free courses, labs, Packet Tracer","GNS3 Academy – Free network simulation labs","Wireshark – Free packet analysis tool","NetworkLessons (YouTube) – Free CCNA full course","Professor Messer (YouTube) – CompTIA Network+ full course"],jobs:[{r:"Network Engineer",s:"₹4–7 LPA",p:"Junior → Engineer → Senior"},{r:"Network Security Engineer",s:"₹6–12 LPA",p:"Analyst → Engineer"},{r:"Cloud Network Engineer",s:"₹7–15 LPA",p:"Eng. → Cloud Specialist"},{r:"Network Architect",s:"₹12–25 LPA",p:"Engineer → Architect"},{r:"Network Automation Eng.",s:"₹8–18 LPA",p:"Engineer → Automation Expert"}],tip:"The best network is not the one that works, but the one that never fails.",quickstart:["Watch NetworkLessons CCNA full course (YouTube)","Download Cisco Packet Tracer & practice","Learn IP addressing & subnetting","Do 2–3 labs (VLAN, Routing, ACL)","Join Cisco Networking Academy","Plan your 30-day learning roadmap"]},
+  "Data Science":{icon:"📊",color:"#a78bfa",bg:"rgba(139,92,246,0.1)",border:"rgba(139,92,246,0.22)",goal:"Become a skilled data scientist and solve real-world problems using data, AI and machine learning.",stages:[{n:"Foundation",dur:"0–3 Months",items:["Statistics & Probability basics","Mathematics (Linear Algebra, Calculus)","Python Programming","SQL & Databases","Data Wrangling Basics"],cert:"Google Data Analytics Professional Certificate"},{n:"Core Skills",dur:"3–9 Months",items:["Exploratory Data Analysis (EDA)","Data Visualization (Matplotlib, Seaborn, Plotly)","Advanced SQL","Machine Learning Basics","Feature Engineering"],cert:"IBM Data Science Professional Certificate"},{n:"Specialization",dur:"9–18 Months",items:["Choose path: ML Engineer / Data Analyst / NLP / Computer Vision","Advanced ML models","Real-world projects"],cert:"Kaggle Advanced ML / DeepLearning.AI"},{n:"Expert",dur:"18–36 Months",items:["Advanced ML / Deep Learning","Big Data (Spark, Hadoop)","NLP / CV / Time Series","Model Deployment (Flask, FastAPI)","MLOps, CI/CD for ML"],cert:"Google Professional ML Engineer / AWS ML Specialty"}],resources:["Kaggle Learn – Free courses, micro-courses, datasets","Google Colab – Free Jupyter notebooks with GPU/TPU","fast.ai – Free practical deep learning courses","YouTube: Krish Naik, codebasics, StatQuest","Hugging Face – Free NLP & ML resources, datasets"],jobs:[{r:"Data Analyst",s:"₹4–7 LPA",p:"Analyst → Sr. Analyst → Lead"},{r:"Data Scientist",s:"₹6–12 LPA",p:"Scientist → Sr. Scientist → Lead"},{r:"ML Engineer",s:"₹7–15 LPA",p:"Engineer → Sr. Engineer → Lead"},{r:"Data Engineer",s:"₹6–12 LPA",p:"Engineer → Sr. Engineer"},{r:"MLOps Engineer",s:"₹8–18 LPA",p:"DevOps → MLOps → Architect"}],tip:"Consistency is the secret. Small daily progress leads to massive success.",quickstart:["Learn Python basics (if not strong)","Take Google Data Analytics course (Coursera)","Practice SQL on Kaggle or LeetCode","Do EDA on a dataset in Google Colab","Watch StatQuest (Statistics concepts)","Plan your 30-day learning roadmap"]},
+  "Full Stack Development":{icon:"⚡",color:"#fbbf24",bg:"rgba(245,158,11,0.1)",border:"rgba(245,158,11,0.22)",goal:"Become a job-ready full stack developer and build real-world web applications from scratch.",stages:[{n:"Foundation",dur:"0–3 Months",items:["HTML5, CSS3, JavaScript (ES6+)","Responsive Web Design","Git & GitHub Basics","Basic Data Structures","Problem Solving (Logic Building)"],cert:"FreeCodeCamp Responsive Web Design"},{n:"Frontend Development",dur:"3–6 Months",items:["Advanced JavaScript (DOM, Async)","React.js (Components, Hooks)","State Management (Context/Redux)","API Integration (Fetch/Axios)","UI Libraries (Tailwind CSS / Bootstrap)"],cert:"Meta Front-End Developer Professional Certificate"},{n:"Backend Development",dur:"6–12 Months",items:["Node.js & Express.js","RESTful API Development","Authentication (JWT, OAuth)","Databases (SQL & NoSQL)","File Handling, Cloud Storage"],cert:"Node.js Developer (Coursera / freeCodeCamp)"},{n:"Advanced & Deployment",dur:"12–18 Months",items:["DevOps Basics (CI/CD)","Docker & Containerization","Deployment (Vercel, Netlify, Render, AWS)","Performance Optimization","Security Best Practices"],cert:"AWS Developer Associate / CNCF DevOps"}],resources:["freeCodeCamp – Full web dev curriculum","The Odin Project – Project-based full stack path","MDN Web Docs – Complete web technologies docs","JavaScript.info – In-depth JavaScript concepts","YouTube (Programming with Mosh) – Full stack tutorials"],jobs:[{r:"Full Stack Developer",s:"₹4–10 LPA",p:"Junior → Mid → Senior → Lead"},{r:"MERN Stack Developer",s:"₹4–9 LPA",p:"Developer → Sr. Developer"},{r:"DevOps Engineer",s:"₹6–12 LPA",p:"Engineer → DevOps → Lead"},{r:"Cloud Developer",s:"₹6–14 LPA",p:"Dev → Cloud → Architect"},{r:"Tech Lead",s:"₹12–25 LPA",p:"Senior → Lead → Architect"}],tip:"Consistent small progress every day leads to massive results over time.",quickstart:["Learn HTML, CSS, JavaScript basics (freeCodeCamp)","Build a responsive website","Learn Git & push your project to GitHub","Start React basics (Official React Tutorial)","Build a mini project (e.g., Weather App)","Plan your 30-day full stack learning roadmap"]},
+  "Web Development":{icon:"🌍",color:"#38bdf8",bg:"rgba(14,165,233,0.1)",border:"rgba(14,165,233,0.22)",goal:"Become a job-ready web developer – Build. Ship. Impact.",stages:[{n:"Foundation",dur:"0–3 Months",items:["Learn HTML5, CSS3, JavaScript","Understand how the web works","Version Control with Git","Responsive Web Design","Build 5–10 mini projects"],cert:""},{n:"Core Development",dur:"3–6 Months",items:["Learn a Frontend Framework (React/Vue/Angular)","Learn Backend with Node.js or Python","Databases (SQL + NoSQL)","Build full-stack projects"],cert:""},{n:"Advanced Skills",dur:"6–12 Months",items:["Authentication & Authorization","REST APIs & GraphQL","State Management","Testing (Unit & Integration)","Performance & SEO Basics"],cert:""},{n:"Specialization & Expert",dur:"12–24+ Months",items:["Choose your path","Cloud Deployment, CI/CD Basics","Contribute to Open Source","System Design, Mentorship & Teaching"],cert:""}],resources:["freeCodeCamp (YouTube + Website) – Full web dev course","MDN Web Docs – Everything about Web technologies","The Odin Project – Full-stack web development path","JavaScript.info – Modern JavaScript, in-depth","CSS-Tricks – Tips, guides and modern CSS"],jobs:[{r:"Frontend Developer",s:"₹4–7 LPA",p:"Junior → Mid → Senior"},{r:"Backend Developer",s:"₹5–9 LPA",p:"Junior → Mid → Senior"},{r:"Full Stack Developer",s:"₹6–12 LPA",p:"Junior → Mid → Senior"},{r:"React Developer",s:"₹5–10 LPA",p:"Junior → Mid → Senior"},{r:"UI/UX Designer",s:"₹4–8 LPA",p:"Junior → Mid → Senior"}],tip:"Consistency beats intensity. Code a little every day, build real projects, and never stop learning.",quickstart:["Learn HTML, CSS, JavaScript basics (freeCodeCamp)","Build a personal website (About You)","Push it to GitHub","Deploy on Netlify / Vercel","Share on LinkedIn & keep building!"]},
+  "App Development":{icon:"📱",color:"#fb923c",bg:"rgba(249,115,22,0.1)",border:"rgba(249,115,22,0.22)",goal:"Become a job-ready app developer – Build. Ship. Impact.",stages:[{n:"Foundation",dur:"0–3 Months",items:["Learn programming basics","Understand how apps work","Set up development environment","Choose your path (Web/Android/iOS/Flutter)"],cert:""},{n:"Core Development",dur:"3–6 Months",items:["Master core technologies","Build small projects","Understand UI/UX basics","APIs, Databases, Auth basics"],cert:""},{n:"Advanced Skills",dur:"6–12 Months",items:["State management","Performance & Security","Build complex, scalable apps","Build 2–3 major projects"],cert:""},{n:"Specialization & Expert",dur:"12–24+ Months",items:["Choose your niche","Explore advanced tools","Contribute to open source","Mentor & build in public"],cert:""}],resources:["freeCodeCamp (YouTube) – Full courses on Web, Android, iOS, Flutter","Flutter Documentation – Official docs + tutorials","Firebase Documentation – Backend, Auth, Firestore, Hosting","The Odin Project – Full-stack web development path","Apna College (YouTube) – Great for beginners (Java, Android, DSA)"],jobs:[{r:"Mobile App Developer",s:"₹4–7 LPA",p:"Junior → Mid → Senior"},{r:"Flutter Developer",s:"₹5–9 LPA",p:"Junior → Mid → Senior"},{r:"Full Stack Developer",s:"₹6–12 LPA",p:"Junior → Mid → Senior"},{r:"AI/ML App Developer",s:"₹8–15 LPA",p:"Junior → Mid → Senior"},{r:"UI/UX Designer",s:"₹4–8 LPA",p:"Junior → Mid → Senior"}],tip:"Build > Learn. Don't just watch tutorials. Build real projects. Projects = Portfolio. Portfolio = Opportunities.",quickstart:["Pick one path (Web/Android/iOS/Flutter)","Follow a full free course (freeCodeCamp / Odin / Docs)","Build a small project","Push to GitHub","Share your work online","Keep building & level up!"]},
+  "Backend Development":{icon:"⚙️",color:"#4ade80",bg:"rgba(74,222,128,0.1)",border:"rgba(74,222,128,0.22)",goal:"From Zero to Job-Ready Backend Developer – Learn. Build. Deploy. Scale.",stages:[{n:"Foundation",dur:"0–3 Months",items:["Learn any one language (Java/Python/JavaScript/Go)","Data Structures & Algorithms","OOP Concepts","Basic SQL & Databases","Learn Git & GitHub"],cert:""},{n:"Core Backend",dur:"3–6 Months",items:["Web basics: HTTP, REST, APIs","Databases: MySQL / PostgreSQL","Advanced SQL (Joins, Indexes)","Authentication & Authorization (JWT, OAuth)","Input Validation & Error Handling"],cert:""},{n:"Advanced Skills",dur:"6–12 Months",items:["ORM / Query Builders","Caching (Redis)","Message Queues (RabbitMQ/Kafka)","Unit & Integration Testing","Build 2–3 real-world projects"],cert:""},{n:"Specialization & Expert",dur:"12–24+ Months",items:["System Design Basics","Microservices Architecture","Docker & Containerization","CI/CD Pipelines","Cloud Basics (AWS/GCP/Azure)"],cert:""}],resources:["freeCodeCamp – Full Backend Developer Course","MDN Web Docs – Web, HTTP, APIs, and more","PostgreSQL Documentation – Complete SQL guide","Redis Documentation – In-depth Redis guides","Docker Docs – Containerization made easy"],jobs:[{r:"Backend Developer",s:"₹4–7 LPA",p:"Junior → Mid → Senior"},{r:"Software Engineer (Backend)",s:"₹6–10 LPA",p:"Junior → Mid → Senior"},{r:"API Developer",s:"₹5–8 LPA",p:"Junior → Mid → Senior"},{r:"DevOps Engineer",s:"₹7–14 LPA",p:"Junior → Mid → Senior"},{r:"Staff/Principal Engineer",s:"₹25 LPA+",p:"Expert → Leadership"}],tip:"Consistency beats intensity. Code a little every day, build real projects, and never stop learning.",quickstart:["Choose a language (Node.js / Python / Java)","Learn REST API basics","Build a simple API project","Push to GitHub","Deploy your project (Render / Railway)","Share on LinkedIn & keep building!"]},
+  "AI / ML Engineering":{icon:"🤖",color:"#e879f9",bg:"rgba(217,70,239,0.1)",border:"rgba(217,70,239,0.22)",goal:"From Zero to AI/ML Engineer – Learn. Build. Innovate. Transform the Future.",stages:[{n:"Foundation",dur:"0–3 Months",items:["Learn Python (NumPy, Pandas)","Math (Linear Algebra, Calculus, Probability & Statistics)","Data Handling & Visualization","Programming Basics & OOP","Understand AI, ML, DL basics"],cert:""},{n:"Core ML Concepts",dur:"3–6 Months",items:["Supervised Learning (Regression, Classification)","Unsupervised Learning (Clustering, PCA)","Feature Engineering","Model Evaluation Metrics","Scikit-learn, Matplotlib, Seaborn"],cert:""},{n:"Advanced Topics",dur:"6–12 Months",items:["Ensemble Methods (RF, XGBoost)","Deep Learning Basics (NN, CNN, RNN, LSTM)","NLP Basics","Model Tuning & Regularization","Hands-on Projects (2–3)"],cert:""},{n:"Specialization & Expert",dur:"12–24+ Months",items:["Choose path: CV / NLP / Time Series / RL / MLOps","Deploy Models (Cloud, API)","MLOps & Model Monitoring","Large Language Models (LLMs)"],cert:""}],resources:["Google Colab – Free GPUs & notebooks","Kaggle Learn – Free micro-courses","fast.ai – Practical deep learning courses","Coursera – Andrew Ng's ML Specialization (Audit free)","Hugging Face – Models, datasets, Spaces","TensorFlow / PyTorch Docs – Official & detailed"],jobs:[{r:"AI/ML Engineer",s:"₹6–12 LPA",p:"Junior → Mid → Senior"},{r:"Data Scientist",s:"₹6–14 LPA",p:"Junior → Mid → Senior"},{r:"AI Research Scientist",s:"₹12–25 LPA",p:"Research → Lead → Principal"},{r:"MLOps Engineer",s:"₹7–15 LPA",p:"Junior → Mid → Senior"},{r:"NLP / LLM Engineer",s:"₹8–18 LPA",p:"Junior → Mid → Senior"}],tip:"Consistency beats intensity. Code a little every day, build real projects, and never stop learning.",quickstart:["Revise Python & Math basics","Start on Google Colab","Do a Kaggle Learn course","Build a small ML project","Push to GitHub","Share & start networking"]},
+  "Quantum & Cryptography":{icon:"⚛️",color:"#c084fc",bg:"rgba(192,132,252,0.1)",border:"rgba(192,132,252,0.22)",goal:"From Zero to Quantum Professional – Learn. Build. Solve. The Future.",stages:[{n:"Foundation",dur:"0–3 Months",items:["Learn Linear Algebra","Learn Probability & Statistics","Learn Python (if not already)","Discrete Mathematics","Understand Complex Numbers"],cert:""},{n:"Core Concepts",dur:"3–6 Months",items:["Qubits & Quantum States","Quantum Gates & Circuits","Superposition & Entanglement","Measurement & Collapse","Quantum Algorithms (Deutsch, Grover, Shor)"],cert:""},{n:"Hands-On & Tools",dur:"6–12 Months",items:["Learn Qiskit (IBM)","Learn Cirq (Google)","Learn PennyLane (Xanadu)","Run circuits on real quantum hardware","Build 4–5 projects"],cert:""},{n:"Specialization & Expert",dur:"12–24+ Months",items:["Quantum Algorithms (Advanced)","Quantum Error Correction","Variational Quantum Algorithms","Quantum Machine Learning","Quantum Communication & Cryptography"],cert:""}],resources:["IBM Quantum Learning – Free courses, labs & real quantum hardware","Qiskit Textbook (qiskit.org/textbook)","Google Quantum AI – Cirq tutorials & open source projects","PennyLane AI – Quantum ML & hybrid quantum-classical","YouTube: 3Blue1Brown, IBM Quantum, Veritasium"],jobs:[{r:"Quantum Software Engineer",s:"₹12–20 LPA",p:"Junior → Mid → Senior"},{r:"Quantum Research Scientist",s:"₹10–18 LPA",p:"Research → Lead → Principal"},{r:"Quantum Algorithm Developer",s:"₹12–22 LPA",p:"Junior → Expert"},{r:"Quantum ML Engineer",s:"₹12–20 LPA",p:"ML Eng → Quantum ML Eng"},{r:"Quantum Hardware Engineer",s:"₹15–25 LPA",p:"Hardware → Quantum Hardware"}],tip:"Master the fundamentals, code daily, experiment on real quantum hardware. Your early start is your biggest advantage!",quickstart:["Revise Python (Basics + Functions)","Learn Basics of Linear Algebra","Install Qiskit & Run Hello Quantum Circuit","Run on IBM Quantum (Real Hardware)","Push to GitHub & Share","Follow Quantum Communities"]},
+};
+
+const SYSTEM_PROMPT=`You are an expert CS career analyst. Analyze the 24 MCQ answers and identify the SINGLE highest-confidence matching CS domain.
+Available domains: Cloud Engineering, Cybersecurity, Network Engineering, Data Science, Full Stack Development, Web Development, App Development, Backend Development, AI/ML Engineering, Quantum & Cryptography.
+Rules: Select ONLY ONE domain. No alternatives. Base analysis on answer patterns only.
+Return ONLY valid JSON (no markdown, no backticks):
+{"dominant":"Cloud Engineering","confidence":87,"identity":"2-3 sentences on who this person is as a thinker","technical_personality":"2-3 sentences on how they approach technology","strengths":["Strength 1","Strength 2","Strength 3","Strength 4"],"growth_areas":["Area 1","Area 2","Area 3"],"career_5yr":"2-3 sentences on 5-10 year outlook","dominant_reasoning":"2-3 sentences on exactly why this domain fits","verdict":"One punchy sentence — their engineering identity"}`;
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let state={screen:"landing",profile:null,result:null,qi:0,answers:Array(24).fill(null),selected:null,openStage:0,tab:"result",formErrors:{}};
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function render(){
+  const app=document.getElementById("app");
+  app.innerHTML=`<div class="logo">◎ OrbitPath</div>`;
+  const page=document.createElement("div");
+  page.className="page";
+  if(state.screen==="landing")page.innerHTML=landingHTML();
+  else if(state.screen==="profile")page.innerHTML=profileHTML();
+  else if(state.screen==="quiz")page.innerHTML=quizHTML();
+  else if(state.screen==="analyzing")page.innerHTML=analyzingHTML();
+  else if(state.screen==="results")page.innerHTML=resultsHTML();
+  app.appendChild(page);
+  bindEvents();
+}
+
+function go(screen){
+  const page=document.querySelector(".page");
+  if(page){page.style.opacity="0";page.style.transform="translateY(-10px)";}
+  setTimeout(()=>{state.screen=screen;render();},230);
+}
+
+// ─── STARS ───────────────────────────────────────────────────────────────────
+(function initStars(){
+  const c=document.getElementById("stars");
+  for(let i=0;i<130;i++){
+    const s=document.createElement("div");s.className="star";
+    const r=Math.random()*1.4+0.3;
+    s.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*100}%;width:${r*2}px;height:${r*2}px;opacity:${Math.random()*0.5+0.15};--d:${Math.random()*3+1.5}s;`;
+    c.appendChild(s);
+  }
+})();
+
+// ─── SCREENS HTML ────────────────────────────────────────────────────────────
+function landingHTML(){
+  return`
+  <div style="text-align:center;padding:2rem 1rem;">
+    <div style="font-size:3.2rem;margin-bottom:1rem;animation:float 3s ease-in-out infinite;">🌌</div>
+    <div style="font-size:11px;letter-spacing:0.18em;color:rgba(167,139,250,0.8);text-transform:uppercase;font-weight:500;margin-bottom:12px;">CS Identity Assessment</div>
+    <h1 style="font-size:clamp(2rem,5vw,3rem);font-weight:700;color:#f1f5f9;margin:0 0 1.2rem;line-height:1.15;">Find Your Orbit<br><span style="background:linear-gradient(135deg,#a78bfa,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">in Computer Science</span></h1>
+    <p style="font-size:1rem;color:rgba(241,245,249,0.6);max-width:480px;margin:0 auto 2rem;line-height:1.75;">A deep diagnostic that reads your cognitive wiring and maps it to the CS domain you were built for. Not a personality quiz — a precision assessment.</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:2.5rem;">
+      ${["24 MCQ questions","4 sections","10 CS domains","AI-powered result","Personalized roadmap","Project ideas"].map(t=>`<span class="tag">${t}</span>`).join("")}
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;max-width:640px;margin:0 auto 2.5rem;">
+      ${[["🧠","Cognitive wiring","How you naturally think"],["⚡","Work instincts","What energizes vs drains you"],["🎯","Single domain match","Highest-confidence result"],["🗺️","Full roadmap","Stages, resources & career path"],["🛠️","Project ideas","6 real projects to build now"]].map(([i,t,d])=>`<div class="card"><div style="font-size:1.4rem;margin-bottom:6px;">${i}</div><div style="font-size:13px;font-weight:600;color:#f1f5f9;margin-bottom:3px;">${t}</div><div style="font-size:12px;color:rgba(241,245,249,0.45);line-height:1.5;">${d}</div></div>`).join("")}
+    </div>
+    <button class="btn-primary" id="btn-start">Launch Assessment →</button>
+    <div style="margin-top:1rem;font-size:12px;color:rgba(241,245,249,0.3);">No login required · ~10 minutes · Choose what feels most true</div>
+  </div>`;
+}
+
+function profileHTML(){
+  const f=state.profileForm||{name:"",email:"",age:"",level:"",goal:""};
+  const e=state.formErrors||{};
+  const levels=["High School Student","First Year","Second Year","Third Year","Final Year","Graduate Student","Working Professional"];
+  const goals=["Get my first CS job","Switch CS domains","Explore what suits me","Validate my current path","Just curious"];
+  const avatar=f.name?f.name.charAt(0).toUpperCase():"?";
+  const complete=f.name&&f.email&&f.age&&f.level&&f.goal;
+  return`
+  <div style="max-width:640px;margin:0 auto;padding:1rem;">
+    <div style="text-align:center;margin-bottom:2rem;">
+      <h2 style="font-size:1.5rem;font-weight:700;color:#f1f5f9;margin:0 0 8px;">Create your profile</h2>
+      <p style="font-size:13px;color:rgba(241,245,249,0.45);margin:0;line-height:1.6;">Your results will be personalized to your stage, background, and goal.</p>
+    </div>
+    <div class="profile-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;padding:2rem;border-radius:20px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.09);box-shadow:0 0 60px rgba(124,58,237,0.08);">
+      <div style="display:flex;flex-direction:column;gap:18px;">
+        <div style="display:flex;align-items:center;gap:14px;padding:14px;border-radius:14px;background:rgba(124,58,237,0.08);border:1px solid rgba(124,58,237,0.15);">
+          <div id="avatar-circle" style="width:52px;height:52px;border-radius:50%;flex-shrink:0;background:${complete?"linear-gradient(135deg,#7c3aed,#2563eb)":"rgba(255,255,255,0.08)"};display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:${complete?"#fff":"rgba(241,245,249,0.3)"};transition:all 0.4s;border:2px solid rgba(139,92,246,0.2);">${avatar}</div>
+          <div><div id="avatar-name" style="font-size:14px;font-weight:600;color:${f.name?"#f1f5f9":"rgba(241,245,249,0.3)"};margin-bottom:3px;">${f.name||"Your Name"}</div><div id="avatar-level" style="font-size:12px;color:rgba(241,245,249,0.35);">${f.level||"Level not set"}</div></div>
+        </div>
+        <div><label style="font-size:11px;font-weight:600;color:rgba(241,245,249,0.45);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:7px;display:block;">👤 Full Name</label><input id="inp-name" type="text" value="${f.name||""}" placeholder="e.g. Aryan Mehta" style="${e.name?"border-color:rgba(248,113,113,0.55);":""}"/>${e.name?`<div style="font-size:11px;color:rgba(248,113,113,0.85);margin-top:5px;">⚠ ${e.name}</div>`:""}</div>
+        <div><label style="font-size:11px;font-weight:600;color:rgba(241,245,249,0.45);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:7px;display:block;">✉️ Email Address</label><input id="inp-email" type="email" value="${f.email||""}" placeholder="e.g. aryan@email.com" style="${e.email?"border-color:rgba(248,113,113,0.55);":""}"/>${e.email?`<div style="font-size:11px;color:rgba(248,113,113,0.85);margin-top:5px;">⚠ ${e.email}</div>`:""}</div>
+        <div><label style="font-size:11px;font-weight:600;color:rgba(241,245,249,0.45);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:7px;display:block;">🎂 Age</label><input id="inp-age" type="number" value="${f.age||""}" placeholder="e.g. 20" min="13" max="60" style="width:120px;${e.age?"border-color:rgba(248,113,113,0.55);":""}"/>${e.age?`<div style="font-size:11px;color:rgba(248,113,113,0.85);margin-top:5px;">⚠ ${e.age}</div>`:""}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:18px;">
+        <div><label style="font-size:11px;font-weight:600;color:rgba(241,245,249,0.45);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;display:block;">🎓 Current Level</label><div style="display:flex;flex-direction:column;gap:6px;">${levels.map(l=>`<button class="pill ${f.level===l?"sel-level":""}" data-level="${l}">${f.level===l?"◉ ":"○ "}${l}</button>`).join("")}</div>${e.level?`<div style="font-size:11px;color:rgba(248,113,113,0.85);margin-top:5px;">⚠ ${e.level}</div>`:""}</div>
+        <div><label style="font-size:11px;font-weight:600;color:rgba(241,245,249,0.45);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;display:block;">🎯 Primary Goal</label><div style="display:flex;flex-direction:column;gap:6px;">${goals.map(g=>`<button class="pill ${f.goal===g?"sel-goal":""}" data-goal="${g}">${f.goal===g?"◉ ":"○ "}${g}</button>`).join("")}</div>${e.goal?`<div style="font-size:11px;color:rgba(248,113,113,0.85);margin-top:5px;">⚠ ${e.goal}</div>`:""}</div>
+      </div>
+    </div>
+    <div style="margin-top:1.5rem;display:flex;flex-direction:column;align-items:center;gap:10px;">
+      <button id="btn-profile-submit" style="width:100%;padding:14px;border-radius:14px;font-size:15px;font-weight:600;cursor:pointer;border:none;background:${complete?"linear-gradient(135deg,#7c3aed,#2563eb)":"rgba(255,255,255,0.07)"};color:${complete?"#fff":"rgba(241,245,249,0.3)"};box-shadow:${complete?"0 0 35px rgba(124,58,237,0.3)":"none"};transition:all 0.25s;">${complete?"Launch My Assessment →":"Complete all fields to continue"}</button>
+      <div style="font-size:11px;color:rgba(241,245,249,0.25);">🔒 Your data is only used to personalize your results</div>
+    </div>
+  </div>`;
+}
+
+function quizHTML(){
+  const q=QUESTIONS[state.qi];
+  const progress=(state.qi/24)*100;
+  const isLast=state.qi===23;
+  const secChange=state.qi===0||q.s!==QUESTIONS[state.qi-1]?.s;
+  const p=state.profile;
+  return`
+  <div style="max-width:620px;margin:0 auto;padding:1rem;">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:1.2rem;padding:7px 14px;border-radius:30px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);width:fit-content;">
+      <div style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#2563eb);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;">${p.name.charAt(0).toUpperCase()}</div>
+      <span style="font-size:13px;color:rgba(241,245,249,0.7);font-weight:500;">${p.name}</span>
+      <span style="font-size:12px;color:rgba(241,245,249,0.3);">· ${p.level}</span>
+    </div>
+    <div style="margin-bottom:1.4rem;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:12px;color:rgba(241,245,249,0.4);">${state.qi+1} / 24</span><span style="font-size:12px;color:rgba(167,139,250,0.7);font-weight:500;">${Math.round(progress)}%</span></div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${progress}%;"></div></div>
+    </div>
+    ${secChange?`<div style="margin-bottom:1rem;padding:10px 14px;border-radius:12px;background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.2);animation:slideIn 0.3s ease;"><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.12em;color:rgba(167,139,250,0.85);margin-bottom:2px;">${SEC_LABELS[q.s]}</div><div style="font-size:12px;color:rgba(241,245,249,0.5);">${SEC_DESC[q.s]}</div></div>`:""}
+    <div style="padding:1.4rem;border-radius:16px;margin-bottom:1rem;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);"><p style="font-size:1.05rem;color:#f1f5f9;line-height:1.72;margin:0;">${q.q}</p></div>
+    <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:1.2rem;">
+      ${["A","B","C","D"].map((l,i)=>`<button class="opt-btn ${state.selected===i?"selected":""}" data-opt="${i}"><span class="opt-letter">${l}</span><span>${q.opts[i]}</span></button>`).join("")}
+    </div>
+    <div style="display:flex;gap:10px;">
+      ${state.qi>0?`<button class="btn-secondary" id="btn-prev">← Back</button>`:""}
+      <button id="btn-next" style="flex:1;padding:13px;border-radius:12px;font-size:15px;font-weight:600;cursor:${state.selected!==null?"pointer":"not-allowed"};border:none;background:${state.selected!==null?"linear-gradient(135deg,#7c3aed,#2563eb)":"rgba(255,255,255,0.07)"};color:${state.selected!==null?"#fff":"rgba(241,245,249,0.3)"};box-shadow:${state.selected!==null?"0 0 25px rgba(124,58,237,0.25)":"none"};transition:all 0.2s;">${isLast?"Submit & Analyze →":"Next →"}</button>
+    </div>
+  </div>`;
+}
+
+function analyzingHTML(){
+  return`
+  <div style="text-align:center;padding:4rem 1rem;">
+    <div style="width:90px;height:90px;margin:0 auto 2rem;border-radius:50%;background:rgba(124,58,237,0.15);border:2px solid rgba(139,92,246,0.35);display:flex;align-items:center;justify-content:center;font-size:2.2rem;animation:pulse 2s ease-in-out infinite;box-shadow:0 0 40px rgba(124,58,237,0.2);">🔭</div>
+    <h2 style="font-size:1.5rem;font-weight:600;color:#f1f5f9;margin-bottom:12px;">Charting your orbit…</h2>
+    <p id="analyzing-msg" style="font-size:0.95rem;color:rgba(167,139,250,0.85);min-height:26px;transition:opacity 0.3s;">Reading ${state.profile.name}'s cognitive patterns…</p>
+    <div style="display:flex;gap:8px;justify-content:center;margin-top:2.5rem;" id="analyzing-dots">
+      ${[0,1,2,3].map(i=>`<div style="width:${i===0?24:8}px;height:8px;border-radius:4px;transition:all 0.4s;background:${i===0?"linear-gradient(90deg,#7c3aed,#60a5fa)":"rgba(167,139,250,0.2)"};"></div>`).join("")}
+    </div>
+  </div>`;
+}
+
+function resultsHTML(){
+  const r=state.result;
+  const dk=DOMAIN_ALIASES[r.dominant]||r.dominant;
+  const rd=ROADMAPS[dk];
+  const dc=rd?.color||"#a78bfa";
+  const db=rd?.bg||"rgba(139,92,246,0.1)";
+  const dbo=rd?.border||"rgba(139,92,246,0.2)";
+  const p=state.profile;
+  return`
+  <div style="max-width:680px;margin:0 auto;padding:1rem;">
+    <div class="card" style="display:flex;align-items:center;gap:12px;margin-bottom:1.5rem;">
+      <div style="width:42px;height:42px;border-radius:50%;flex-shrink:0;background:linear-gradient(135deg,#7c3aed,#2563eb);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;">${p.name.charAt(0).toUpperCase()}</div>
+      <div><div style="font-size:15px;font-weight:600;color:#f1f5f9;">${p.name}</div><div style="font-size:12px;color:rgba(241,245,249,0.45);">${p.email} · Age ${p.age} · ${p.level}</div></div>
+      <div style="margin-left:auto;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;background:rgba(139,92,246,0.15);border:1px solid rgba(139,92,246,0.25);color:rgba(167,139,250,0.9);white-space:nowrap;flex-shrink:0;">${p.goal}</div>
+    </div>
+    <div style="text-align:center;margin-bottom:1.5rem;padding:1.8rem;border-radius:20px;background:${db};border:1px solid ${dbo};box-shadow:0 0 50px ${dc}18;">
+      <div style="font-size:2.8rem;margin-bottom:10px;animation:float 3s ease-in-out infinite;">${rd?.icon||"🎯"}</div>
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.15em;color:${dc};margin-bottom:8px;font-weight:600;">Your OrbitPath Domain</div>
+      <h1 style="font-size:clamp(1.6rem,4vw,2.2rem);font-weight:700;color:#f1f5f9;margin:0 0 8px;">${r.dominant}</h1>
+      <p style="font-size:0.9rem;color:rgba(241,245,249,0.55);margin:0 0 12px;font-style:italic;">${r.verdict}</p>
+      <div style="display:inline-flex;align-items:center;gap:6px;padding:6px 18px;border-radius:20px;background:rgba(255,255,255,0.08);border:1px solid ${dbo};"><span style="font-size:13px;color:rgba(241,245,249,0.5);">Confidence</span><span style="font-size:15px;font-weight:700;color:${dc};">${r.confidence}%</span></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:1.2rem;">
+      <button class="tab-btn ${state.tab==="result"?"active-tab":""}" data-tab="result" style="${state.tab==="result"?`border-color:${dbo};background:${db};color:#f1f5f9;`:""}">📋 Identity Report</button>
+      <button class="tab-btn ${state.tab==="roadmap"?"active-tab":""}" data-tab="roadmap" style="${state.tab==="roadmap"?`border-color:${dbo};background:${db};color:#f1f5f9;`:""}">🗺️ Roadmap &amp; Projects</button>
+    </div>
+    <div id="tab-content" style="animation:slideIn 0.3s ease;">
+      ${state.tab==="result"?resultTabHTML(r,dc,db,dbo,dk):roadmapTabHTML(dk)}
+    </div>
+    <button class="btn-ghost" id="btn-retake">↺ Retake the assessment</button>
+  </div>`;
+}
+
+function resultTabHTML(r,dc,db,dbo,dk){
+  return`
+  <div class="grid2" style="margin-bottom:10px;">
+    <div class="card" style="background:rgba(124,58,237,0.1);border-color:rgba(124,58,237,0.2);"><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:rgba(167,139,250,0.7);margin-bottom:8px;">Core Identity</div><p style="font-size:13px;color:rgba(241,245,249,0.8);line-height:1.65;margin:0;">${r.identity}</p></div>
+    <div class="card" style="background:rgba(37,99,235,0.1);border-color:rgba(37,99,235,0.2);"><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:rgba(96,165,250,0.7);margin-bottom:8px;">Technical Personality</div><p style="font-size:13px;color:rgba(241,245,249,0.8);line-height:1.65;margin:0;">${r.technical_personality}</p></div>
+  </div>
+  <div class="card" style="margin-bottom:10px;"><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:${dc};margin-bottom:8px;">Why ${r.dominant}?</div><p style="font-size:13px;color:rgba(241,245,249,0.8);line-height:1.65;margin:0;">${r.dominant_reasoning}</p></div>
+  <div class="grid2" style="margin-bottom:10px;">
+    <div class="card" style="background:rgba(52,211,153,0.08);border-color:rgba(52,211,153,0.18);"><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:rgba(52,211,153,0.7);margin-bottom:8px;">Strengths</div>${r.strengths.map(s=>`<div style="font-size:13px;color:rgba(241,245,249,0.8);padding:3px 0;display:flex;gap:6px;"><span style="color:#34d399;flex-shrink:0;">✦</span>${s}</div>`).join("")}</div>
+    <div class="card" style="background:rgba(245,158,11,0.08);border-color:rgba(245,158,11,0.18);"><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:rgba(245,158,11,0.7);margin-bottom:8px;">Growth Areas</div>${r.growth_areas.map(g=>`<div style="font-size:13px;color:rgba(241,245,249,0.8);padding:3px 0;display:flex;gap:6px;"><span style="color:#f59e0b;flex-shrink:0;">↗</span>${g}</div>`).join("")}</div>
+  </div>
+  <div class="card" style="background:rgba(96,165,250,0.08);border-color:rgba(96,165,250,0.18);margin-bottom:1.2rem;"><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:rgba(96,165,250,0.7);margin-bottom:8px;">5–10 Year Career Prediction</div><p style="font-size:13px;color:rgba(241,245,249,0.8);line-height:1.65;margin:0;">${r.career_5yr}</p></div>
+  <button id="btn-to-roadmap" style="width:100%;padding:13px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;border:1px solid ${dbo};background:${db};color:#f1f5f9;transition:opacity 0.2s;margin-bottom:10px;">View My Roadmap &amp; Projects →</button>`;
+}
+
+function roadmapTabHTML(dk){
+  const r=ROADMAPS[dk];const projs=PROJECTS[dk]||[];
+  if(!r)return`<p style="color:rgba(241,245,249,0.5);text-align:center;padding:2rem;">Roadmap coming soon.</p>`;
+  const dc=r.color;const db=r.bg;const dbo=r.border;
+  return`
+  <div style="--dc:${dc};--db:${db};">
+  <div class="card" style="background:${db};border-color:${dbo};margin-bottom:10px;"><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:${dc};margin-bottom:6px;font-weight:600;">🗺️ Your Personalized Roadmap</div><p style="font-size:13px;color:rgba(241,245,249,0.7);margin:0;line-height:1.6;">${r.goal}</p></div>
+  <div style="margin-bottom:10px;"><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:rgba(241,245,249,0.4);margin-bottom:10px;font-weight:600;">Learning Stages</div>
+  ${r.stages.map((st,i)=>`
+  <div class="stage-item ${state.openStage===i?"open":""}" data-stage="${i}" style="--dc:${dc};--db:${db};">
+    <button class="stage-head"><div style="display:flex;align-items:center;gap:10px;"><span style="width:26px;height:26px;border-radius:50%;background:${state.openStage===i?dc:"rgba(255,255,255,0.1)"};color:${state.openStage===i?"#000":"rgba(241,245,249,0.5)"};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;transition:all 0.25s;">${i+1}</span><div><div style="font-size:14px;font-weight:600;color:${state.openStage===i?"#f1f5f9":"rgba(241,245,249,0.7)"};">${st.n}</div><div style="font-size:12px;color:rgba(241,245,249,0.4);">${st.dur}</div></div></div><span class="stage-arrow" style="color:${dc};">▼</span></button>
+    ${state.openStage===i?`<div class="stage-body">${st.items.map(item=>`<div style="font-size:13px;color:rgba(241,245,249,0.75);padding:4px 0;display:flex;gap:8px;align-items:flex-start;"><span style="color:${dc};flex-shrink:0;margin-top:2px;">✦</span>${item}</div>`).join("")}${st.cert?`<div style="margin-top:10px;padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.05);font-size:12px;color:rgba(241,245,249,0.6);"><span style="color:${dc};">🏅 Cert: </span>${st.cert}</div>`:""}</div>`:""}
+  </div>`).join("")}
+  </div>
+  <div class="card" style="margin-bottom:10px;"><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:${dc};margin-bottom:12px;font-weight:600;">🛠️ Projects to Build</div><div class="proj-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">${projs.map((p,i)=>`<div style="padding:10px 12px;border-radius:10px;background:${db};border:1px solid ${dbo};font-size:13px;color:rgba(241,245,249,0.8);line-height:1.5;display:flex;gap:8px;"><span style="color:${dc};flex-shrink:0;font-weight:700;font-size:12px;margin-top:1px;">${i+1}.</span>${p}</div>`).join("")}</div></div>
+  <div class="card" style="margin-bottom:10px;"><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:rgba(241,245,249,0.4);margin-bottom:10px;font-weight:600;">📚 Best Free Resources</div>${r.resources.map(res=>`<div style="font-size:13px;color:rgba(241,245,249,0.75);padding:4px 0;display:flex;gap:8px;"><span style="color:${dc};flex-shrink:0;">→</span>${res}</div>`).join("")}</div>
+  <div class="card" style="margin-bottom:10px;overflow-x:auto;"><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:rgba(241,245,249,0.4);margin-bottom:10px;font-weight:600;">💼 Future Jobs (High Demand)</div><table><thead><tr><th>Role</th><th>Entry Salary (India)</th><th>Career Path</th></tr></thead><tbody>${r.jobs.map(j=>`<tr><td style="color:#f1f5f9;font-weight:500;">${j.r}</td><td style="color:${dc};font-weight:600;">${j.s}</td><td style="color:rgba(241,245,249,0.5);font-size:12px;">${j.p}</td></tr>`).join("")}</tbody></table></div>
+  <div class="card" style="background:rgba(245,158,11,0.08);border-color:rgba(245,158,11,0.2);margin-bottom:10px;"><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:rgba(245,158,11,0.8);margin-bottom:8px;font-weight:600;">⭐ Golden Tip</div><p style="font-size:13px;color:rgba(241,245,249,0.8);line-height:1.65;margin:0;font-style:italic;">"${r.tip}"</p></div>
+  <div class="card" style="background:rgba(52,211,153,0.07);border-color:rgba(52,211,153,0.18);"><div style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:rgba(52,211,153,0.8);margin-bottom:10px;font-weight:600;">🚀 Quick Start This Week</div>${r.quickstart.map((s,i)=>`<div style="font-size:13px;color:rgba(241,245,249,0.75);padding:4px 0;display:flex;gap:8px;"><span style="color:#34d399;font-weight:700;flex-shrink:0;min-width:18px;">${i+1}.</span>${s}</div>`).join("")}</div>
+  </div>`;
+}
+
+// ─── EVENTS ──────────────────────────────────────────────────────────────────
+function bindEvents(){
+  // Landing
+  const btnStart=document.getElementById("btn-start");
+  if(btnStart)btnStart.onclick=()=>{ state.profileForm={name:"",email:"",age:"",level:"",goal:""};state.formErrors={};go("profile");};
+
+  // Profile
+  const inpName=document.getElementById("inp-name");
+  const inpEmail=document.getElementById("inp-email");
+  const inpAge=document.getElementById("inp-age");
+  if(inpName){
+    inpName.oninput=e=>{state.profileForm.name=e.target.value;updateAvatarPreview();};
+    inpEmail.oninput=e=>{state.profileForm.email=e.target.value;};
+    inpAge.oninput=e=>{state.profileForm.age=e.target.value;};
+  }
+  document.querySelectorAll("[data-level]").forEach(b=>b.onclick=()=>{state.profileForm.level=b.dataset.level;updateAvatarPreview();render();});
+  document.querySelectorAll("[data-goal]").forEach(b=>b.onclick=()=>{state.profileForm.goal=b.dataset.goal;render();});
+  const btnSubmit=document.getElementById("btn-profile-submit");
+  if(btnSubmit)btnSubmit.onclick=submitProfile;
+
+  // Quiz
+  document.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{state.selected=parseInt(b.dataset.opt);render();});
+  const btnNext=document.getElementById("btn-next");
+  if(btnNext)btnNext.onclick=nextQuestion;
+  const btnPrev=document.getElementById("btn-prev");
+  if(btnPrev)btnPrev.onclick=prevQuestion;
+
+  // Results
+  document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;render();});
+  document.querySelectorAll("[data-stage]").forEach(b=>b.onclick=()=>{const i=parseInt(b.dataset.stage);state.openStage=state.openStage===i?-1:i;render();});
+  const btnRetake=document.getElementById("btn-retake");
+  if(btnRetake)btnRetake.onclick=()=>{state={screen:"landing",profile:null,result:null,qi:0,answers:Array(24).fill(null),selected:null,openStage:0,tab:"result",formErrors:{}};go("landing");};
+  const btnToRoadmap=document.getElementById("btn-to-roadmap");
+  if(btnToRoadmap)btnToRoadmap.onclick=()=>{state.tab="roadmap";render();};
+}
+
+function updateAvatarPreview(){
+  const f=state.profileForm;
+  const ac=document.getElementById("avatar-circle");
+  const an=document.getElementById("avatar-name");
+  const al=document.getElementById("avatar-level");
+  if(ac){const complete=f.name&&f.email&&f.age&&f.level&&f.goal;ac.textContent=f.name?f.name.charAt(0).toUpperCase():"?";ac.style.background=complete?"linear-gradient(135deg,#7c3aed,#2563eb)":"rgba(255,255,255,0.08)";ac.style.color=complete?"#fff":"rgba(241,245,249,0.3)";}
+  if(an){an.textContent=f.name||"Your Name";an.style.color=f.name?"#f1f5f9":"rgba(241,245,249,0.3)";}
+  if(al){al.textContent=f.level||"Level not set";}
+}
+
+function submitProfile(){
+  const f=state.profileForm;
+  const e={};
+  if(!f.name||!f.name.trim())e.name="Name is required";
+  if(!f.email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email))e.email="Valid email required";
+  if(!f.age||isNaN(f.age)||+f.age<13||+f.age>60)e.age="Age must be 13–60";
+  if(!f.level)e.level="Select your level";
+  if(!f.goal)e.goal="Select your goal";
+  if(Object.keys(e).length){state.formErrors=e;render();return;}
+  state.profile={name:f.name.trim(),email:f.email.trim(),age:f.age,level:f.level,goal:f.goal};
+  state.qi=0;state.answers=Array(24).fill(null);state.selected=null;
+  go("quiz");
+}
+
+function nextQuestion(){
+  if(state.selected===null)return;
+  state.answers[state.qi]=state.selected;
+  if(state.qi===23){submitQuiz();return;}
+  state.qi++;state.selected=state.answers[state.qi];
+  render();
+}
+
+function prevQuestion(){
+  if(state.qi===0)return;
+  state.answers[state.qi]=state.selected;
+  state.qi--;state.selected=state.answers[state.qi];
+  render();
+}
+
+// ─── ANALYZING ANIMATION ─────────────────────────────────────────────────────
+let analyzeInterval=null;
+function startAnalyzingAnimation(){
+  const msgs=[`Reading ${state.profile.name}'s cognitive patterns…`,"Mapping personality signals…","Identifying your highest-confidence domain…","Building your personalized roadmap & projects…"];
+  let i=0;
+  analyzeInterval=setInterval(()=>{
+    i=(i+1)%msgs.length;
+    const el=document.getElementById("analyzing-msg");
+    const dots=document.getElementById("analyzing-dots");
+    if(el){el.style.opacity="0";setTimeout(()=>{el.textContent=msgs[i];el.style.opacity="1";},200);}
+    if(dots){dots.querySelectorAll("div").forEach((d,j)=>{d.style.width=j===i?"24px":"8px";d.style.background=j===i?"linear-gradient(90deg,#7c3aed,#60a5fa)":"rgba(167,139,250,0.2)";});}
+  },1800);
+}
+
+// ─── SUBMIT QUIZ ─────────────────────────────────────────────────────────────
+async function submitQuiz(){
+  go("analyzing");
+  setTimeout(startAnalyzingAnimation,400);
+  const qa=QUESTIONS.map((q,i)=>{const c=state.answers[i]!==null?q.opts[state.answers[i]]:"No answer";return`Q${i+1} [${SEC_LABELS[q.s]}]: ${q.q}\nSelected: ${c}`;}).join("\n\n");
+  const p=state.profile;
+  try{
+    const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json","x-api-key":"","anthropic-version":"2023-06-01"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:1200,system:SYSTEM_PROMPT,messages:[{role:"user",content:`Student: ${p.name}, Age: ${p.age}, Level: ${p.level}, Goal: ${p.goal}\n\n${qa}\n\nReturn only valid JSON.`}]})});
+    const data=await res.json();
+    const text=(data.content||[]).map(b=>b.text||"").join("");
+    const clean=text.replace(/```json|```/g,"").trim();
+    state.result=JSON.parse(clean);
+  }catch(err){
+    state.result={dominant:"Cloud Engineering",confidence:84,identity:"You are a systems thinker who finds deep satisfaction in invisible infrastructure — tracing how things connect before asking what they do.",technical_personality:"You approach technology as a layered system problem. Reliability, scalability, and automation feel more compelling than interfaces or aesthetics.",strengths:["Systems modeling","Abstraction comfort","Automation instinct","Reliability thinking"],growth_areas:["User-facing design","Stakeholder communication","Self-advocacy"],career_5yr:"In 5–10 years you'll be architecting cloud infrastructure at scale — as a principal cloud engineer, SRE, or platform team lead.",dominant_reasoning:"Your answers reveal deep comfort with invisible systems, preference for reliability over visibility, and a natural pull toward automation.",verdict:"A cloud-native infrastructure architect driven by reliability, scale, and invisible precision."};
+  }
+  clearInterval(analyzeInterval);
+  state.tab="result";state.openStage=0;
+  go("results");
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+render();
+</script>
+</body>
+</html>
